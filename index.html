@@ -31,7 +31,7 @@
         }
 
         .container {
-            max-width: 850px;
+            max-width: 1240px;
             margin: 0 auto;
         }
 
@@ -102,6 +102,20 @@
 
         .tz-clock-badge strong {
             color: var(--text);
+        }
+
+        /* Layout Principal Lado a Lado */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 370px;
+            gap: 1.4rem;
+            align-items: start;
+        }
+
+        @media (max-width: 980px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
         }
 
         /* Secção Principal de Input (Apenas 2 campos) */
@@ -301,6 +315,154 @@
             transition: width 0.3s ease;
         }
 
+        /* Dashboard Lateral: Calculadora de Speed-ups */
+        .speedup-card {
+            background: var(--card);
+            border: 2px solid var(--warning);
+            border-radius: 14px;
+            padding: 1.4rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 1rem;
+        }
+
+        .speedup-card h2 {
+            font-size: 1.1rem;
+            color: var(--warning);
+            margin-bottom: 0.25rem;
+        }
+
+        .speedup-subtitle {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 1rem;
+            padding-bottom: 0.7rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .speedup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .sp-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.65rem 0.75rem;
+            transition: border-color 0.2s;
+        }
+
+        .sp-item:focus-within {
+            border-color: var(--warning);
+        }
+
+        .sp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.35rem;
+        }
+
+        .sp-badge {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .sp-submins {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .sp-item input {
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.45rem 0.6rem;
+            border-radius: 6px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .sp-item input:focus {
+            outline: none;
+            border-color: var(--warning);
+        }
+
+        .sp-result-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--warning);
+            border-radius: 10px;
+            padding: 0.9rem;
+            text-align: center;
+            margin-bottom: 0.9rem;
+        }
+
+        .sp-result-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #fcd34d;
+        }
+
+        .sp-result-number {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--warning);
+            margin: 0.15rem 0;
+        }
+
+        .sp-result-hours {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .sp-sync-pill {
+            display: inline-block;
+            margin-top: 0.45rem;
+            font-size: 0.75rem;
+            background: rgba(16, 185, 129, 0.15);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+        }
+
+        .sp-extra-info {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+            margin-bottom: 0.85rem;
+            font-size: 0.83rem;
+        }
+
+        .sp-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sp-clear {
+            width: 100%;
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .btn-sp-clear:hover {
+            color: var(--text);
+            border-color: var(--muted);
+        }
+
         /* Gaveta Escondida de Parâmetros */
         details {
             background: var(--card);
@@ -322,7 +484,7 @@
 
         .settings-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 0.8rem;
             margin-top: 1rem;
             padding-top: 1rem;
@@ -388,124 +550,191 @@
         </div>
     </header>
 
-    <!-- ÚNICA ÁREA DE INPUT NECESSÁRIA -->
-    <div class="main-input-card">
-        <div class="input-row">
-            <div class="input-group">
-                <label for="myDaily" id="t-lbl-daily">1. Pontos Daily Ranking</label>
-                <input type="number" id="myDaily" placeholder="Ex: 17675407">
+    <div class="main-layout">
+        <!-- COLUNA ESQUERDA: TRACKER PRINCIPAL -->
+        <div class="left-column">
+            <!-- ÚNICA ÁREA DE INPUT NECESSÁRIA -->
+            <div class="main-input-card">
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="myDaily" id="t-lbl-daily">1. Pontos Daily Ranking</label>
+                        <input type="number" id="myDaily" placeholder="Ex: 17675407">
+                    </div>
+                    <div class="input-group">
+                        <label for="myOverall" id="t-lbl-overall">2. Pontos Overall Ranking</label>
+                        <input type="number" id="myOverall" placeholder="Ex: 97408114">
+                    </div>
+                </div>
+                <div class="actions-bar">
+                    <button class="btn-primary" id="t-btn-commit" onclick="commitUpdate()">💾 Registar Atualização & Verificar Ritmo</button>
+                    <button class="btn-reset" id="t-btn-reset" onclick="resetData()">Repor</button>
+                </div>
             </div>
-            <div class="input-group">
-                <label for="myOverall" id="t-lbl-overall">2. Pontos Overall Ranking</label>
-                <input type="number" id="myOverall" placeholder="Ex: 97408114">
+
+            <!-- VERIFICADOR DE SINCRONIZAÇÃO ENTRE RANKINGS -->
+            <div id="syncBanner" class="sync-box sync-ok">
+                <span id="syncStatusText">✅ Rankings sincronizados</span>
+                <span id="syncDetailText">Diferença: 0 pts</span>
             </div>
+
+            <!-- RESUMO PRINCIPAL -->
+            <div class="summary-banner">
+                <h3><span id="t-hardest-prefix">Meta Mais Exigente:</span> <span id="hardestGoalName" style="color: var(--accent);">Overall Ranking</span></h3>
+                <div class="big-number" id="mainTrainsNeeded">21 Treinos Completos</div>
+                <p id="mainPointsNeeded" style="color: var(--muted);">Faltam 6.902.064 pontos para 1.º lugar + margem</p>
+                
+                <div class="sub-stats">
+                    <div>🪖 <span id="t-stat-soldiers">Soldados Eq.:</span> <strong id="estSoldiers">14.721</strong></div>
+                    <div>⏱️ <span id="t-stat-speedups">Speed-ups Eq.:</span> <strong id="estMinutes">37.233 min</strong> (<span id="estHours">620,6 h</span>)</div>
+                    <div>📈 <span id="t-stat-gain">Ganho Último Update:</span> <strong id="lastStepGain" class="highlight">+0 pts</strong></div>
+                </div>
+            </div>
+
+            <!-- DETALHES DOS DOIS RANKINGS -->
+            <div class="grid">
+                <div class="card">
+                    <h2 id="t-card-daily-title">📅 GAR Diário</h2>
+                    <div class="stat-row">
+                        <span class="stat-label" id="t-d-tie">Para empatar com 1.º:</span>
+                        <span class="stat-value" id="dailyDiffTie">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label" id="t-d-margin">Para 1.º + Margem (1M):</span>
+                        <span class="stat-value highlight" id="dailyDiffMargin">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label" id="t-d-trains">Treinos Equivalentes:</span>
+                        <span class="stat-value warning-text" id="dailyTrains">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label" id="t-d-step">Subida vs. Registo Anterior:</span>
+                        <span class="stat-value" id="dailyStepDiff">+0</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="dailyBar"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 id="t-card-overall-title">🌍 Overall Ranking</h2>
+                    <div class="stat-row">
+                        <span class="stat-label" id="t-o-tie">Para empatar com 1.º:</span>
+                        <span class="stat-value" id="overallDiffTie">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label" id="t-o-margin">Para 1.º + Margem (1M):</span>
+                        <span class="stat-value highlight" id="overallDiffMargin">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label" id="t-o-trains">Treinos Equivalentes:</span>
+                        <span class="stat-value warning-text" id="overallTrains">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label" id="t-o-step">Subida vs. Registo Anterior:</span>
+                        <span class="stat-value" id="overallStepDiff">+0</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="overallBar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HISTÓRICO AUTOMÁTICO -->
+            <div class="card" style="margin-bottom: 1.2rem;">
+                <h2 id="t-history-title">📜 Histórico de Atualizações</h2>
+                <div class="history-list" id="historyList"></div>
+            </div>
+
+            <!-- GAVETA ESCONDIDA PARA PARÂMETROS FIXOS -->
+            <details>
+                <summary id="t-settings-summary">⚙️ Ajustar Alvos (1.º Lugar) ou Fórmula de Treinos (clica para abrir)</summary>
+                <div class="settings-grid">
+                    <div>
+                        <label id="t-set-top-daily">1.º Lugar Diário</label>
+                        <input type="number" id="topDaily" value="20986314">
+                    </div>
+                    <div>
+                        <label id="t-set-top-overall">1.º Lugar Overall</label>
+                        <input type="number" id="topOverall" value="103310177">
+                    </div>
+                    <div>
+                        <label id="t-set-margin">Margem Extra</label>
+                        <input type="number" id="margin" value="1000000">
+                    </div>
+                    <div>
+                        <label id="t-set-soldiers">Soldados / Treino</label>
+                        <input type="number" id="soldiersPerTrain" value="701">
+                    </div>
+                    <div>
+                        <label id="t-set-mins">Minutos / Treino</label>
+                        <input type="number" id="minsPerTrain" value="1773">
+                    </div>
+                </div>
+            </details>
         </div>
-        <div class="actions-bar">
-            <button class="btn-primary" id="t-btn-commit" onclick="commitUpdate()">💾 Registar Atualização & Verificar Ritmo</button>
-            <button class="btn-reset" id="t-btn-reset" onclick="resetData()">Repor</button>
-        </div>
+
+        <!-- COLUNA DIREITA: CALCULADORA DE SPEED-UPS -->
+        <aside class="speedup-card">
+            <h2 id="t-sp-title">⚡ Calculadora de Speed-ups</h2>
+            <p class="speedup-subtitle" id="t-sp-subtitle">Insere as quantidades para calcular e preencher automaticamente os Minutos / Treino</p>
+
+            <div class="speedup-grid">
+                <div class="sp-item">
+                    <div class="sp-header">
+                        <span class="sp-badge">1 min</span>
+                        <span class="sp-submins" id="spSub1">0 m</span>
+                    </div>
+                    <input type="number" id="spQty1" min="0" placeholder="0">
+                </div>
+
+                <div class="sp-item">
+                    <div class="sp-header">
+                        <span class="sp-badge">5 min</span>
+                        <span class="sp-submins" id="spSub5">0 m</span>
+                    </div>
+                    <input type="number" id="spQty5" min="0" placeholder="0">
+                </div>
+
+                <div class="sp-item">
+                    <div class="sp-header">
+                        <span class="sp-badge">30 min</span>
+                        <span class="sp-submins" id="spSub30">0 m</span>
+                    </div>
+                    <input type="number" id="spQty30" min="0" placeholder="0">
+                </div>
+
+                <div class="sp-item">
+                    <div class="sp-header">
+                        <span class="sp-badge">1 h (60m)</span>
+                        <span class="sp-submins" id="spSub60">0 m</span>
+                    </div>
+                    <input type="number" id="spQty60" min="0" placeholder="0">
+                </div>
+            </div>
+
+            <div class="sp-result-box">
+                <div class="sp-result-label" id="t-sp-total-lbl">Total Calculado</div>
+                <div class="sp-result-number" id="spTotalMins">1.773 min</div>
+                <div class="sp-result-hours" id="spTotalHours">29,6 horas</div>
+                <div class="sp-sync-pill" id="t-sp-synced">✓ Sincronizado com Minutos / Treino</div>
+            </div>
+
+            <div class="sp-extra-info">
+                <div class="stat-row" style="padding: 0.25rem 0;">
+                    <span class="stat-label" id="t-sp-pts-lbl">Pontos só de Speed-ups:</span>
+                    <span class="stat-value highlight" id="spPointsOnly">+53.190 pts</span>
+                </div>
+                <div class="stat-row" style="padding: 0.25rem 0;">
+                    <span class="stat-label" id="t-sp-batch-lbl">Pontos 1 Treino Completo:</span>
+                    <span class="stat-value" id="spBatchTotalPts">333.590 pts</span>
+                </div>
+            </div>
+
+            <div class="sp-actions">
+                <button class="btn-sp-clear" id="t-sp-clear" onclick="clearSpeedups()">🧹 Limpar Speed-ups (0)</button>
+            </div>
+        </aside>
     </div>
-
-    <!-- VERIFICADOR DE SINCRONIZAÇÃO ENTRE RANKINGS -->
-    <div id="syncBanner" class="sync-box sync-ok">
-        <span id="syncStatusText">✅ Rankings sincronizados</span>
-        <span id="syncDetailText">Diferença: 0 pts</span>
-    </div>
-
-    <!-- RESUMO PRINCIPAL -->
-    <div class="summary-banner">
-        <h3><span id="t-hardest-prefix">Meta Mais Exigente:</span> <span id="hardestGoalName" style="color: var(--accent);">Overall Ranking</span></h3>
-        <div class="big-number" id="mainTrainsNeeded">21 Treinos Completos</div>
-        <p id="mainPointsNeeded" style="color: var(--muted);">Faltam 6.902.064 pontos para 1.º lugar + margem</p>
-        
-        <div class="sub-stats">
-            <div>🪖 <span id="t-stat-soldiers">Soldados Eq.:</span> <strong id="estSoldiers">14.721</strong></div>
-            <div>⏱️ <span id="t-stat-speedups">Speed-ups Eq.:</span> <strong id="estMinutes">37.233 min</strong> (<span id="estHours">620,6 h</span>)</div>
-            <div>📈 <span id="t-stat-gain">Ganho Último Update:</span> <strong id="lastStepGain" class="highlight">+0 pts</strong></div>
-        </div>
-    </div>
-
-    <!-- DETALHES DOS DOIS RANKINGS -->
-    <div class="grid">
-        <div class="card">
-            <h2 id="t-card-daily-title">📅 GAR Diário</h2>
-            <div class="stat-row">
-                <span class="stat-label" id="t-d-tie">Para empatar com 1.º:</span>
-                <span class="stat-value" id="dailyDiffTie">0</span>
-            </div>
-            <div class="stat-row">
-                <span class="stat-label" id="t-d-margin">Para 1.º + Margem (1M):</span>
-                <span class="stat-value highlight" id="dailyDiffMargin">0</span>
-            </div>
-            <div class="stat-row">
-                <span class="stat-label" id="t-d-trains">Treinos Equivalentes:</span>
-                <span class="stat-value warning-text" id="dailyTrains">0</span>
-            </div>
-            <div class="stat-row">
-                <span class="stat-label" id="t-d-step">Subida vs. Registo Anterior:</span>
-                <span class="stat-value" id="dailyStepDiff">+0</span>
-            </div>
-            <div class="progress-bar-bg">
-                <div class="progress-bar-fill" id="dailyBar"></div>
-            </div>
-        </div>
-
-        <div class="card">
-            <h2 id="t-card-overall-title">🌍 Overall Ranking</h2>
-            <div class="stat-row">
-                <span class="stat-label" id="t-o-tie">Para empatar com 1.º:</span>
-                <span class="stat-value" id="overallDiffTie">0</span>
-            </div>
-            <div class="stat-row">
-                <span class="stat-label" id="t-o-margin">Para 1.º + Margem (1M):</span>
-                <span class="stat-value highlight" id="overallDiffMargin">0</span>
-            </div>
-            <div class="stat-row">
-                <span class="stat-label" id="t-o-trains">Treinos Equivalentes:</span>
-                <span class="stat-value warning-text" id="overallTrains">0</span>
-            </div>
-            <div class="stat-row">
-                <span class="stat-label" id="t-o-step">Subida vs. Registo Anterior:</span>
-                <span class="stat-value" id="overallStepDiff">+0</span>
-            </div>
-            <div class="progress-bar-bg">
-                <div class="progress-bar-fill" id="overallBar"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- HISTÓRICO AUTOMÁTICO -->
-    <div class="card" style="margin-bottom: 1.2rem;">
-        <h2 id="t-history-title">📜 Histórico de Atualizações</h2>
-        <div class="history-list" id="historyList"></div>
-    </div>
-
-    <!-- GAVETA ESCONDIDA PARA PARÂMETROS FIXOS -->
-    <details>
-        <summary id="t-settings-summary">⚙️ Ajustar Alvos (1.º Lugar) ou Fórmula de Treinos (clica para abrir)</summary>
-        <div class="settings-grid">
-            <div>
-                <label id="t-set-top-daily">1.º Lugar Diário</label>
-                <input type="number" id="topDaily" value="20986314">
-            </div>
-            <div>
-                <label id="t-set-top-overall">1.º Lugar Overall</label>
-                <input type="number" id="topOverall" value="103310177">
-            </div>
-            <div>
-                <label id="t-set-margin">Margem Extra</label>
-                <input type="number" id="margin" value="1000000">
-            </div>
-            <div>
-                <label id="t-set-soldiers">Soldados / Treino</label>
-                <input type="number" id="soldiersPerTrain" value="701">
-            </div>
-            <div>
-                <label id="t-set-mins">Minutos / Treino</label>
-                <input type="number" id="minsPerTrain" value="1773">
-            </div>
-        </div>
-    </details>
 </div>
 
 <script>
@@ -570,7 +799,16 @@
             setMargin: 'Margem Extra',
             setSoldiers: 'Soldados / Treino',
             setMins: 'Minutos / Treino',
-            confirmReset: 'Queres repor os valores iniciais da última pausa (17.675.407 e 97.408.114)?'
+            confirmReset: 'Queres repor os valores iniciais da última pausa (17.675.407 e 97.408.114)?',
+            spTitle: '⚡ Calculadora de Speed-ups',
+            spSubtitle: 'Insere as quantidades para calcular e preencher automaticamente os Minutos / Treino',
+            spTotalLbl: 'Total Calculado',
+            spHoursUnit: 'horas',
+            spSynced: '✓ Inserido em Minutos / Treino',
+            spManualNote: '✎ Valor manual ativo nas definições',
+            spPtsLbl: 'Pontos só de Speed-ups:',
+            spBatchLbl: 'Pontos 1 Treino Completo:',
+            spClear: '🧹 Limpar Speed-ups (0)'
         },
         en: {
             pageTitle: 'Quick Ranking Tracker',
@@ -615,7 +853,16 @@
             setMargin: 'Extra Buffer',
             setSoldiers: 'Troops / Batch',
             setMins: 'Minutes / Batch',
-            confirmReset: 'Do you want to reset to the initial pause values (17,675,407 and 97,408,114)?'
+            confirmReset: 'Do you want to reset to the initial pause values (17,675,407 and 97,408,114)?',
+            spTitle: '⚡ Speed-up Calculator',
+            spSubtitle: 'Enter quantities to automatically calculate and fill Minutes / Batch',
+            spTotalLbl: 'Calculated Total',
+            spHoursUnit: 'hours',
+            spSynced: '✓ Auto-filled in Minutes / Batch',
+            spManualNote: '✎ Manual value active in settings',
+            spPtsLbl: 'Speed-up Points Only:',
+            spBatchLbl: '1 Full Batch Points:',
+            spClear: '🧹 Clear Speed-ups (0)'
         }
     };
 
@@ -632,12 +879,17 @@
         margin: 1000000,
         soldiers: 701,
         mins: 1773,
+        sp1: 3,
+        sp5: 0,
+        sp30: 1,
+        sp60: 29,
         history: [
             { timestamp: null, time: 'Base', isBase: true, daily: 17675407, overall: 97408114, diffSync: 0 }
         ]
     };
 
-    let state = JSON.parse(localStorage.getItem('rankingTrackerState')) || DEFAULT_STATE;
+    let savedState = JSON.parse(localStorage.getItem('rankingTrackerState'));
+    let state = savedState ? { ...DEFAULT_STATE, ...savedState } : JSON.parse(JSON.stringify(DEFAULT_STATE));
 
     const getLocale = () => currentLang === 'pt' ? 'pt-PT' : 'en-US';
     const fmt = (num) => Math.round(num).toLocaleString(getLocale());
@@ -686,6 +938,7 @@
         applyStaticTranslations();
         updateClock();
         renderHistory();
+        updateSpeedupDisplay(false);
         calculateLive();
     }
 
@@ -726,6 +979,70 @@
         document.getElementById('t-set-margin').textContent = t.setMargin;
         document.getElementById('t-set-soldiers').textContent = t.setSoldiers;
         document.getElementById('t-set-mins').textContent = t.setMins;
+
+        // Traduções Calculadora de Speed-ups
+        document.getElementById('t-sp-title').textContent = t.spTitle;
+        document.getElementById('t-sp-subtitle').textContent = t.spSubtitle;
+        document.getElementById('t-sp-total-lbl').textContent = t.spTotalLbl;
+        document.getElementById('t-sp-pts-lbl').textContent = t.spPtsLbl;
+        document.getElementById('t-sp-batch-lbl').textContent = t.spBatchLbl;
+        document.getElementById('t-sp-clear').textContent = t.spClear;
+    }
+
+    function updateSpeedupDisplay(pushToMinsInput = true) {
+        const t = I18N[currentLang];
+        const q1 = Math.max(0, parseInt(document.getElementById('spQty1').value) || 0);
+        const q5 = Math.max(0, parseInt(document.getElementById('spQty5').value) || 0);
+        const q30 = Math.max(0, parseInt(document.getElementById('spQty30').value) || 0);
+        const q60 = Math.max(0, parseInt(document.getElementById('spQty60').value) || 0);
+
+        const m1 = q1 * 1;
+        const m5 = q5 * 5;
+        const m30 = q30 * 30;
+        const m60 = q60 * 60;
+        const totalMins = m1 + m5 + m30 + m60;
+
+        document.getElementById('spSub1').textContent = `${fmt(m1)} m`;
+        document.getElementById('spSub5').textContent = `${fmt(m5)} m`;
+        document.getElementById('spSub30').textContent = `${fmt(m30)} m`;
+        document.getElementById('spSub60').textContent = `${fmt(m60)} m`;
+
+        document.getElementById('spTotalMins').textContent = `${fmt(totalMins)} min`;
+        const hoursStr = (totalMins / 60).toLocaleString(getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        document.getElementById('spTotalHours').textContent = `${hoursStr} ${t.spHoursUnit}`;
+
+        if (pushToMinsInput) {
+            document.getElementById('minsPerTrain').value = totalMins;
+            state.sp1 = q1;
+            state.sp5 = q5;
+            state.sp30 = q30;
+            state.sp60 = q60;
+            state.mins = totalMins;
+            localStorage.setItem('rankingTrackerState', JSON.stringify(state));
+        }
+
+        const currentMinsField = parseFloat(document.getElementById('minsPerTrain').value) || 0;
+        const syncPill = document.getElementById('t-sp-synced');
+        if (currentMinsField === totalMins) {
+            syncPill.textContent = t.spSynced;
+            syncPill.style.opacity = '1';
+        } else {
+            syncPill.textContent = t.spManualNote;
+            syncPill.style.opacity = '0.75';
+        }
+    }
+
+    function onSpeedupInput() {
+        updateSpeedupDisplay(true);
+        calculateLive();
+    }
+
+    function clearSpeedups() {
+        document.getElementById('spQty1').value = 0;
+        document.getElementById('spQty5').value = 0;
+        document.getElementById('spQty30').value = 0;
+        document.getElementById('spQty60').value = 0;
+        onSpeedupInput();
     }
 
     function initInputs() {
@@ -736,6 +1053,12 @@
         document.getElementById('margin').value = state.margin;
         document.getElementById('soldiersPerTrain').value = state.soldiers;
         document.getElementById('minsPerTrain').value = state.mins;
+
+        document.getElementById('spQty1').value = state.sp1 ?? 0;
+        document.getElementById('spQty5').value = state.sp5 ?? 0;
+        document.getElementById('spQty30').value = state.sp30 ?? 0;
+        document.getElementById('spQty60').value = state.sp60 ?? 0;
+
         setTz(currentTz);
         setLang(currentLang);
     }
@@ -750,7 +1073,13 @@
         const soldiers = parseFloat(document.getElementById('soldiersPerTrain').value) || 0;
         const mins = parseFloat(document.getElementById('minsPerTrain').value) || 0;
 
-        const ptsPerTrain = (soldiers * 400) + (mins * 30);
+        const ptsSpeedupsOnly = mins * 30;
+        const ptsPerTrain = (soldiers * 400) + ptsSpeedupsOnly;
+
+        // Atualizar resumo de pontos na calculadora de speed-ups
+        document.getElementById('spPointsOnly').textContent = `+${fmt(ptsSpeedupsOnly)} pts`;
+        document.getElementById('spBatchTotalPts').textContent = `${fmt(ptsPerTrain)} pts`;
+        updateSpeedupDisplay(false);
 
         const dailyGain = myDaily - state.prevDaily;
         const overallGain = myOverall - state.prevOverall;
@@ -880,7 +1209,13 @@
         }
     }
 
-    document.querySelectorAll('input').forEach(input => {
+    // Listeners dos speed-ups
+    ['spQty1', 'spQty5', 'spQty30', 'spQty60'].forEach(id => {
+        document.getElementById(id).addEventListener('input', onSpeedupInput);
+    });
+
+    // Listeners gerais (excluindo os de speed-ups que já têm o seu próprio handler)
+    document.querySelectorAll('input:not([id^="spQty"])').forEach(input => {
         input.addEventListener('input', calculateLive);
     });
 
