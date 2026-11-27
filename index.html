@@ -316,7 +316,7 @@
             transition: width 0.3s ease;
         }
 
-        /* Dashboard Lateral: Calculadora de Speed-ups */
+        /* Dashboard Lateral: Calculadora de Speed-ups Isolada */
         .speedup-card {
             background: var(--card);
             border: 2px solid var(--warning);
@@ -423,17 +423,6 @@
             color: var(--muted);
         }
 
-        .sp-sync-pill {
-            display: inline-block;
-            margin-top: 0.45rem;
-            font-size: 0.75rem;
-            background: rgba(16, 185, 129, 0.15);
-            color: #6ee7b7;
-            border: 1px solid rgba(16, 185, 129, 0.4);
-            padding: 0.15rem 0.55rem;
-            border-radius: 999px;
-        }
-
         .sp-extra-info {
             background: var(--bg);
             border: 1px solid var(--border);
@@ -483,12 +472,18 @@
 
         summary:hover { color: var(--text); }
 
+        .settings-hint {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 0.75rem;
+        }
+
         .settings-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 0.8rem;
-            margin-top: 1rem;
-            padding-top: 1rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
             border-top: 1px solid var(--border);
         }
 
@@ -652,6 +647,7 @@
             <!-- GAVETA ESCONDIDA PARA PARÂMETROS FIXOS -->
             <details>
                 <summary id="t-settings-summary">⚙️ Ajustar Alvos (1.º Lugar) ou Fórmula de Treinos (clica para abrir)</summary>
+                <p class="settings-hint" id="t-settings-hint">Minutos / Treino é o tempo base de treino do lote de tropas (varia por jogador e não é alterado pela calculadora de speed-ups).</p>
                 <div class="settings-grid">
                     <div>
                         <label id="t-set-top-daily">1.º Lugar Diário</label>
@@ -677,10 +673,10 @@
             </details>
         </div>
 
-        <!-- COLUNA DIREITA: CALCULADORA DE SPEED-UPS -->
+        <!-- COLUNA DIREITA: CALCULADORA DE SPEED-UPS (ISOLADA) -->
         <aside class="speedup-card">
             <h2 id="t-sp-title">⚡ Calculadora de Speed-ups</h2>
-            <p class="speedup-subtitle" id="t-sp-subtitle">Insere as quantidades para calcular e preencher automaticamente os Minutos / Treino</p>
+            <p class="speedup-subtitle" id="t-sp-subtitle">Ferramenta independente para somar speed-ups e ver o valor equivalente em pontos/lotes</p>
 
             <div class="speedup-grid">
                 <div class="sp-item">
@@ -717,20 +713,19 @@
             </div>
 
             <div class="sp-result-box">
-                <div class="sp-result-label" id="t-sp-total-lbl">Total Calculado</div>
-                <div class="sp-result-number" id="spTotalMins">1.773 min</div>
-                <div class="sp-result-hours" id="spTotalHours">29,6 horas</div>
-                <div class="sp-sync-pill" id="t-sp-synced">✓ Sincronizado com Minutos / Treino</div>
+                <div class="sp-result-label" id="t-sp-total-lbl">Total de Speed-ups</div>
+                <div class="sp-result-number" id="spTotalMins">0 min</div>
+                <div class="sp-result-hours" id="spTotalHours">0,0 horas</div>
             </div>
 
             <div class="sp-extra-info">
                 <div class="stat-row" style="padding: 0.25rem 0;">
-                    <span class="stat-label" id="t-sp-pts-lbl">Pontos só de Speed-ups:</span>
-                    <span class="stat-value highlight" id="spPointsOnly">+53.190 pts</span>
+                    <span class="stat-label" id="t-sp-pts-lbl">Pontos deste stock:</span>
+                    <span class="stat-value highlight" id="spPointsOnly">+0 pts</span>
                 </div>
                 <div class="stat-row" style="padding: 0.25rem 0;">
-                    <span class="stat-label" id="t-sp-batch-lbl">Pontos 1 Treino Completo:</span>
-                    <span class="stat-value" id="spBatchTotalPts">333.590 pts</span>
+                    <span class="stat-label" id="t-sp-batches-lbl">Equivale a (Minutos / Treino):</span>
+                    <span class="stat-value warning-text" id="spEqBatches">0,00 treinos</span>
                 </div>
             </div>
 
@@ -809,20 +804,20 @@
             histDailyLabel: 'Diário',
             histBase: 'Base',
             settingsSummary: '⚙️ Ajustar Alvos (1.º Lugar) ou Fórmula de Treinos (clica para abrir)',
+            settingsHint: 'Minutos / Treino é o tempo base que o lote de tropas demora a treinar (varia por jogador; independente da calculadora de speed-ups).',
             setTopDaily: '1.º Lugar Diário',
             setTopOverall: '1.º Lugar Overall',
             setMargin: 'Margem Extra',
             setSoldiers: 'Soldados / Treino',
-            setMins: 'Minutos / Treino',
+            setMins: 'Minutos / Treino (Tempo Base)',
             confirmReset: 'Queres repor os valores iniciais da última pausa (17.675.407 e 97.408.114)?',
             spTitle: '⚡ Calculadora de Speed-ups',
-            spSubtitle: 'Insere as quantidades para calcular e preencher automaticamente os Minutos / Treino',
-            spTotalLbl: 'Total Calculado',
+            spSubtitle: 'Ferramenta independente para somar speed-ups e ver o valor equivalente em pontos/lotes',
+            spTotalLbl: 'Total de Speed-ups',
             spHoursUnit: 'horas',
-            spSynced: '✓ Inserido em Minutos / Treino',
-            spManualNote: '✎ Valor manual ativo nas definições',
-            spPtsLbl: 'Pontos só de Speed-ups:',
-            spBatchLbl: 'Pontos 1 Treino Completo:',
+            spPtsLbl: 'Pontos deste stock:',
+            spBatchesLbl: 'Equivale a (Minutos / Treino):',
+            spBatchesUnit: 'treinos',
             spClear: '🧹 Limpar Speed-ups (0)'
         },
         en: {
@@ -863,20 +858,20 @@
             histDailyLabel: 'Daily',
             histBase: 'Base',
             settingsSummary: '⚙️ Adjust Targets (1st Place) or Training Formula (click to open)',
+            settingsHint: 'Minutes / Batch is the base training time for your troop batch (differs per player; independent from the speed-up calculator).',
             setTopDaily: 'Daily 1st Place',
             setTopOverall: 'Overall 1st Place',
             setMargin: 'Extra Buffer',
             setSoldiers: 'Troops / Batch',
-            setMins: 'Minutes / Batch',
+            setMins: 'Minutes / Batch (Base Time)',
             confirmReset: 'Do you want to reset to the initial pause values (17,675,407 and 97,408,114)?',
             spTitle: '⚡ Speed-up Calculator',
-            spSubtitle: 'Enter quantities to automatically calculate and fill Minutes / Batch',
-            spTotalLbl: 'Calculated Total',
+            spSubtitle: 'Standalone tool to sum speed-ups and see equivalent points/batches',
+            spTotalLbl: 'Speed-up Total',
             spHoursUnit: 'hours',
-            spSynced: '✓ Auto-filled in Minutes / Batch',
-            spManualNote: '✎ Manual value active in settings',
-            spPtsLbl: 'Speed-up Points Only:',
-            spBatchLbl: '1 Full Batch Points:',
+            spPtsLbl: 'Points from this stock:',
+            spBatchesLbl: 'Equals (Minutes / Batch):',
+            spBatchesUnit: 'batches',
             spClear: '🧹 Clear Speed-ups (0)'
         }
     };
@@ -898,10 +893,10 @@
         margin: 1000000,
         soldiers: 701,
         mins: 1773,
-        sp1: 3,
+        sp1: 0,
         sp5: 0,
-        sp30: 1,
-        sp60: 29,
+        sp30: 0,
+        sp60: 0,
         history: [
             { timestamp: null, time: 'Base', isBase: true, daily: 17675407, overall: 97408114, diffSync: 0 }
         ]
@@ -957,7 +952,6 @@
         applyStaticTranslations();
         updateClock();
         renderHistory();
-        updateSpeedupDisplay(false);
         calculateLive();
     }
 
@@ -994,6 +988,7 @@
         document.getElementById('t-o-step').textContent = t.stepLabel;
         document.getElementById('t-history-title').textContent = t.historyTitle;
         document.getElementById('t-settings-summary').textContent = t.settingsSummary;
+        document.getElementById('t-settings-hint').textContent = t.settingsHint;
         document.getElementById('t-set-top-daily').textContent = t.setTopDaily;
         document.getElementById('t-set-top-overall').textContent = t.setTopOverall;
         document.getElementById('t-set-margin').textContent = t.setMargin;
@@ -1004,11 +999,11 @@
         document.getElementById('t-sp-subtitle').textContent = t.spSubtitle;
         document.getElementById('t-sp-total-lbl').textContent = t.spTotalLbl;
         document.getElementById('t-sp-pts-lbl').textContent = t.spPtsLbl;
-        document.getElementById('t-sp-batch-lbl').textContent = t.spBatchLbl;
+        document.getElementById('t-sp-batches-lbl').textContent = t.spBatchesLbl;
         document.getElementById('t-sp-clear').textContent = t.spClear;
     }
 
-    function updateSpeedupDisplay(pushToMinsInput = true) {
+    function updateSpeedupCalculator(batchMinsBase) {
         const t = I18N[currentLang];
         const q1 = Math.max(0, parseInt(document.getElementById('spQty1').value) || 0);
         const q5 = Math.max(0, parseInt(document.getElementById('spQty5').value) || 0);
@@ -1019,41 +1014,29 @@
         const m5 = q5 * 5;
         const m30 = q30 * 30;
         const m60 = q60 * 60;
-        const totalMins = m1 + m5 + m30 + m60;
+        const totalSpMins = m1 + m5 + m30 + m60;
+
+        state.sp1 = q1;
+        state.sp5 = q5;
+        state.sp30 = q30;
+        state.sp60 = q60;
+        localStorage.setItem('rankingTrackerState', JSON.stringify(state));
 
         document.getElementById('spSub1').textContent = `${fmt(m1)} m`;
         document.getElementById('spSub5').textContent = `${fmt(m5)} m`;
         document.getElementById('spSub30').textContent = `${fmt(m30)} m`;
         document.getElementById('spSub60').textContent = `${fmt(m60)} m`;
 
-        document.getElementById('spTotalMins').textContent = `${fmt(totalMins)} min`;
-        const hoursStr = (totalMins / 60).toLocaleString(getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        document.getElementById('spTotalMins').textContent = `${fmt(totalSpMins)} min`;
+        const hoursStr = (totalSpMins / 60).toLocaleString(getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
         document.getElementById('spTotalHours').textContent = `${hoursStr} ${t.spHoursUnit}`;
 
-        if (pushToMinsInput) {
-            document.getElementById('minsPerTrain').value = totalMins;
-            state.sp1 = q1;
-            state.sp5 = q5;
-            state.sp30 = q30;
-            state.sp60 = q60;
-            state.mins = totalMins;
-            localStorage.setItem('rankingTrackerState', JSON.stringify(state));
-        }
+        const ptsFromStock = totalSpMins * 30;
+        document.getElementById('spPointsOnly').textContent = `+${fmt(ptsFromStock)} pts`;
 
-        const currentMinsField = parseFloat(document.getElementById('minsPerTrain').value) || 0;
-        const syncPill = document.getElementById('t-sp-synced');
-        if (currentMinsField === totalMins) {
-            syncPill.textContent = t.spSynced;
-            syncPill.style.opacity = '1';
-        } else {
-            syncPill.textContent = t.spManualNote;
-            syncPill.style.opacity = '0.75';
-        }
-    }
-
-    function onSpeedupInput() {
-        updateSpeedupDisplay(true);
-        calculateLive();
+        const eqBatches = batchMinsBase > 0 ? (totalSpMins / batchMinsBase) : 0;
+        const eqBatchesStr = eqBatches.toLocaleString(getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('spEqBatches').textContent = `${eqBatchesStr} ${t.spBatchesUnit}`;
     }
 
     function clearSpeedups() {
@@ -1061,7 +1044,7 @@
         document.getElementById('spQty5').value = 0;
         document.getElementById('spQty30').value = 0;
         document.getElementById('spQty60').value = 0;
-        onSpeedupInput();
+        calculateLive();
     }
 
     function initInputs() {
@@ -1092,12 +1075,12 @@
         const soldiers = parseFloat(document.getElementById('soldiersPerTrain').value) || 0;
         const mins = parseFloat(document.getElementById('minsPerTrain').value) || 0;
 
-        const ptsSpeedupsOnly = mins * 30;
-        const ptsPerTrain = (soldiers * 400) + ptsSpeedupsOnly;
+        state.mins = mins;
+        localStorage.setItem('rankingTrackerState', JSON.stringify(state));
 
-        document.getElementById('spPointsOnly').textContent = `+${fmt(ptsSpeedupsOnly)} pts`;
-        document.getElementById('spBatchTotalPts').textContent = `${fmt(ptsPerTrain)} pts`;
-        updateSpeedupDisplay(false);
+        const ptsPerTrain = (soldiers * 400) + (mins * 30);
+
+        updateSpeedupCalculator(mins);
 
         const dailyGain = myDaily - state.prevDaily;
         const overallGain = myOverall - state.prevOverall;
@@ -1223,11 +1206,7 @@
         }
     }
 
-    ['spQty1', 'spQty5', 'spQty30', 'spQty60'].forEach(id => {
-        document.getElementById(id).addEventListener('input', onSpeedupInput);
-    });
-
-    document.querySelectorAll('input:not([id^="spQty"])').forEach(input => {
+    document.querySelectorAll('input').forEach(input => {
         input.addEventListener('input', calculateLive);
     });
 
