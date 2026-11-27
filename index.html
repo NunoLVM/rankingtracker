@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracker Rápido de Ranking</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 1.5rem 1rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        /* Barra Superior com Toggles de Idioma e Fuso Horário */
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .toggle-group {
+            display: inline-flex;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .toggle-btn {
+            background: transparent;
+            color: var(--muted);
+            border: none;
+            padding: 0.4rem 0.7rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .toggle-btn.active {
+            background: var(--accent);
+            color: #0f172a;
+        }
+
+        .toggle-btn:hover:not(.active) {
+            color: var(--text);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: var(--accent);
+        }
+
+        header p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .tz-clock-badge {
+            display: inline-block;
+            margin-top: 0.45rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+        }
+
+        .tz-clock-badge strong {
+            color: var(--text);
+        }
+
+        /* Secção Principal de Input (Apenas 2 campos) */
+        .main-input-card {
+            background: var(--card);
+            border: 2px solid var(--accent);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .input-row { grid-template-columns: 1fr; }
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 0.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .actions-bar {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:active { transform: scale(0.99); }
+
+        .btn-reset {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .btn-reset:hover { color: var(--text); border-color: var(--muted); }
+
+        /* Alerta de Sincronização */
+        .sync-box {
+            border-radius: 10px;
+            padding: 0.9rem 1.2rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .sync-ok {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid var(--success);
+            color: #6ee7b7;
+        }
+
+        .sync-warn {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid var(--warning);
+            color: #fcd34d;
+        }
+
+        /* Banner Principal */
+        .summary-banner {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .summary-banner h3 {
+            color: var(--muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .big-number {
+            font-size: 2.3rem;
+            font-weight: 800;
+            color: var(--success);
+            margin: 0.3rem 0;
+        }
+
+        .sub-stats {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .sub-stats strong { color: var(--text); }
+
+        /* Grelha de Detalhes */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.3rem;
+        }
+
+        .card h2 {
+            font-size: 1rem;
+            color: var(--accent);
+            margin-bottom: 0.8rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.4rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.45rem 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: 0.9rem;
+        }
+
+        .stat-row:last-child { border-bottom: none; }
+        .stat-label { color: var(--muted); }
+        .stat-value { font-weight: 700; }
+        .highlight { color: var(--success); }
+        .warning-text { color: var(--warning); }
+
+        .progress-bar-bg {
+            background: var(--bg);
+            height: 8px;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Gaveta Escondida de Parâmetros */
+        details {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--muted);
+            font-size: 0.9rem;
+            user-select: none;
+        }
+
+        summary:hover { color: var(--text); }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.8rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .settings-grid label {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 0.2rem;
+        }
+
+        .settings-grid input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.45rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        /* Histórico */
+        .history-list {
+            max-height: 160px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .history-item span strong { color: var(--text); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-bar">
+        <div class="toggle-group" aria-label="Timezone selector">
+            <button id="btn-tz-fr" class="toggle-btn active" onclick="setTz('fr')">🇫🇷 França</button>
+            <button id="btn-tz-in" class="toggle-btn" onclick="setTz('in')">🇺🇸 Indianapolis</button>
+        </div>
+        <div class="toggle-group" aria-label="Language selector">
+            <button id="btn-pt" class="toggle-btn active" onclick="setLang('pt')">🇵🇹 PT</button>
+            <button id="btn-en" class="toggle-btn" onclick="setLang('en')">🇬🇧 EN</button>
+        </div>
+    </div>
+
+    <header>
+        <h1 id="t-title">🏆 Tracker Rápido de Ranking</h1>
+        <p id="t-subtitle">Insere apenas os teus 2 valores atuais — o resto é calculado na hora</p>
+        <div class="tz-clock-badge">
+            <span id="t-tz-label">Hora de referência:</span>
+            <strong id="tzLiveClock">--:--:--</strong>
+            <span id="tzNameTag"></span>
+        </div>
+    </header>
+
+    <!-- ÚNICA ÁREA DE INPUT NECESSÁRIA -->
+    <div class="main-input-card">
+        <div class="input-row">
+            <div class="input-group">
+                <label for="myDaily" id="t-lbl-daily">1. Pontos Daily Ranking</label>
+                <input type="number" id="myDaily" placeholder="Ex: 17675407">
+            </div>
+            <div class="input-group">
+                <label for="myOverall" id="t-lbl-overall">2. Pontos Overall Ranking</label>
+                <input type="number" id="myOverall" placeholder="Ex: 97408114">
+            </div>
+        </div>
+        <div class="actions-bar">
+            <button class="btn-primary" id="t-btn-commit" onclick="commitUpdate()">💾 Registar Atualização & Verificar Ritmo</button>
+            <button class="btn-reset" id="t-btn-reset" onclick="resetData()">Repor</button>
+        </div>
+    </div>
+
+    <!-- VERIFICADOR DE SINCRONIZAÇÃO ENTRE RANKINGS -->
+    <div id="syncBanner" class="sync-box sync-ok">
+        <span id="syncStatusText">✅ Rankings sincronizados</span>
+        <span id="syncDetailText">Diferença: 0 pts</span>
+    </div>
+
+    <!-- RESUMO PRINCIPAL -->
+    <div class="summary-banner">
+        <h3><span id="t-hardest-prefix">Meta Mais Exigente:</span> <span id="hardestGoalName" style="color: var(--accent);">Overall Ranking</span></h3>
+        <div class="big-number" id="mainTrainsNeeded">21 Treinos Completos</div>
+        <p id="mainPointsNeeded" style="color: var(--muted);">Faltam 6.902.064 pontos para 1.º lugar + margem</p>
+        
+        <div class="sub-stats">
+            <div>🪖 <span id="t-stat-soldiers">Soldados Eq.:</span> <strong id="estSoldiers">14.721</strong></div>
+            <div>⏱️ <span id="t-stat-speedups">Speed-ups Eq.:</span> <strong id="estMinutes">37.233 min</strong> (<span id="estHours">620,6 h</span>)</div>
+            <div>📈 <span id="t-stat-gain">Ganho Último Update:</span> <strong id="lastStepGain" class="highlight">+0 pts</strong></div>
+        </div>
+    </div>
+
+    <!-- DETALHES DOS DOIS RANKINGS -->
+    <div class="grid">
+        <div class="card">
+            <h2 id="t-card-daily-title">📅 GAR Diário</h2>
+            <div class="stat-row">
+                <span class="stat-label" id="t-d-tie">Para empatar com 1.º:</span>
+                <span class="stat-value" id="dailyDiffTie">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label" id="t-d-margin">Para 1.º + Margem (1M):</span>
+                <span class="stat-value highlight" id="dailyDiffMargin">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label" id="t-d-trains">Treinos Equivalentes:</span>
+                <span class="stat-value warning-text" id="dailyTrains">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label" id="t-d-step">Subida vs. Registo Anterior:</span>
+                <span class="stat-value" id="dailyStepDiff">+0</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="dailyBar"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 id="t-card-overall-title">🌍 Overall Ranking</h2>
+            <div class="stat-row">
+                <span class="stat-label" id="t-o-tie">Para empatar com 1.º:</span>
+                <span class="stat-value" id="overallDiffTie">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label" id="t-o-margin">Para 1.º + Margem (1M):</span>
+                <span class="stat-value highlight" id="overallDiffMargin">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label" id="t-o-trains">Treinos Equivalentes:</span>
+                <span class="stat-value warning-text" id="overallTrains">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label" id="t-o-step">Subida vs. Registo Anterior:</span>
+                <span class="stat-value" id="overallStepDiff">+0</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="overallBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTÓRICO AUTOMÁTICO -->
+    <div class="card" style="margin-bottom: 1.2rem;">
+        <h2 id="t-history-title">📜 Histórico de Atualizações</h2>
+        <div class="history-list" id="historyList"></div>
+    </div>
+
+    <!-- GAVETA ESCONDIDA PARA PARÂMETROS FIXOS -->
+    <details>
+        <summary id="t-settings-summary">⚙️ Ajustar Alvos (1.º Lugar) ou Fórmula de Treinos (clica para abrir)</summary>
+        <div class="settings-grid">
+            <div>
+                <label id="t-set-top-daily">1.º Lugar Diário</label>
+                <input type="number" id="topDaily" value="20986314">
+            </div>
+            <div>
+                <label id="t-set-top-overall">1.º Lugar Overall</label>
+                <input type="number" id="topOverall" value="103310177">
+            </div>
+            <div>
+                <label id="t-set-margin">Margem Extra</label>
+                <input type="number" id="margin" value="1000000">
+            </div>
+            <div>
+                <label id="t-set-soldiers">Soldados / Treino</label>
+                <input type="number" id="soldiersPerTrain" value="701">
+            </div>
+            <div>
+                <label id="t-set-mins">Minutos / Treino</label>
+                <input type="number" id="minsPerTrain" value="1773">
+            </div>
+        </div>
+    </details>
+</div>
+
+<script>
+    const TIMEZONES = {
+        fr: {
+            iana: 'Europe/Paris',
+            btnPt: '🇫🇷 França',
+            btnEn: '🇫🇷 France',
+            labelPt: 'França',
+            labelEn: 'France'
+        },
+        in: {
+            iana: 'America/Indiana/Indianapolis',
+            btnPt: '🇺🇸 Indianapolis',
+            btnEn: '🇺🇸 Indianapolis',
+            labelPt: 'Indianapolis (EUA)',
+            labelEn: 'Indianapolis (USA)'
+        }
+    };
+
+    const I18N = {
+        pt: {
+            pageTitle: 'Tracker Rápido de Ranking',
+            title: '🏆 Tracker Rápido de Ranking',
+            subtitle: 'Insere apenas os teus 2 valores atuais — o resto é calculado na hora',
+            tzLabel: 'Hora de referência:',
+            lblDaily: '1. Pontos Daily Ranking',
+            lblOverall: '2. Pontos Overall Ranking',
+            phDaily: 'Ex: 17675407',
+            phOverall: 'Ex: 97408114',
+            btnCommit: '💾 Registar Atualização & Verificar Ritmo',
+            btnReset: 'Repor',
+            btnResetTitle: 'Voltar aos valores iniciais',
+            syncOk: '✅ Rankings a avançar ao mesmo ritmo (100% sincronizados)',
+            syncDiffZero: 'Diferença: 0 pts',
+            syncWarn: (leader) => `⚠️ Dessincronização detetada: o ${leader} subiu mais!`,
+            syncDetail: (diff, soldiers) => `Diferença: ${diff} pts (~${soldiers} soldados)`,
+            leaderDaily: 'Diário',
+            leaderOverall: 'Overall',
+            hardestPrefix: 'Meta Mais Exigente:',
+            dailyGoalName: 'GAR Diário',
+            overallGoalName: 'Overall Ranking',
+            trainSingular: 'Treino Completo',
+            trainPlural: 'Treinos Completos',
+            pointsNeeded: (pts) => `Faltam ${pts} pontos para 1.º lugar + margem`,
+            statSoldiers: 'Soldados Eq.:',
+            statSpeedups: 'Speed-ups Eq.:',
+            statGain: 'Ganho Último Update:',
+            cardDailyTitle: '📅 GAR Diário',
+            cardOverallTitle: '🌍 Overall Ranking',
+            tieLabel: 'Para empatar com 1.º:',
+            marginLabel: 'Para 1.º + Margem (1M):',
+            trainsLabel: 'Treinos Equivalentes:',
+            stepLabel: 'Subida vs. Registo Anterior:',
+            trainsUnit: 'treinos',
+            historyTitle: '📜 Histórico de Atualizações',
+            histDailyLabel: 'Diário',
+            histBase: 'Base',
+            settingsSummary: '⚙️ Ajustar Alvos (1.º Lugar) ou Fórmula de Treinos (clica para abrir)',
+            setTopDaily: '1.º Lugar Diário',
+            setTopOverall: '1.º Lugar Overall',
+            setMargin: 'Margem Extra',
+            setSoldiers: 'Soldados / Treino',
+            setMins: 'Minutos / Treino',
+            confirmReset: 'Queres repor os valores iniciais da última pausa (17.675.407 e 97.408.114)?'
+        },
+        en: {
+            pageTitle: 'Quick Ranking Tracker',
+            title: '🏆 Quick Ranking Tracker',
+            subtitle: 'Enter only your 2 current scores — everything else calculates instantly',
+            tzLabel: 'Reference time:',
+            lblDaily: '1. Daily Ranking Points',
+            lblOverall: '2. Overall Ranking Points',
+            phDaily: 'e.g. 17675407',
+            phOverall: 'e.g. 97408114',
+            btnCommit: '💾 Log Update & Check Pace',
+            btnReset: 'Reset',
+            btnResetTitle: 'Reset to initial values',
+            syncOk: '✅ Rankings advancing at the same pace (100% synced)',
+            syncDiffZero: 'Difference: 0 pts',
+            syncWarn: (leader) => `⚠️ Desync detected: ${leader} gained more!`,
+            syncDetail: (diff, soldiers) => `Difference: ${diff} pts (~${soldiers} troops)`,
+            leaderDaily: 'Daily',
+            leaderOverall: 'Overall',
+            hardestPrefix: 'Most Demanding Goal:',
+            dailyGoalName: 'Daily GAR',
+            overallGoalName: 'Overall Ranking',
+            trainSingular: 'Full Training Batch',
+            trainPlural: 'Full Training Batches',
+            pointsNeeded: (pts) => `${pts} points needed for 1st place + buffer`,
+            statSoldiers: 'Est. Troops:',
+            statSpeedups: 'Est. Speed-ups:',
+            statGain: 'Last Update Gain:',
+            cardDailyTitle: '📅 Daily GAR',
+            cardOverallTitle: '🌍 Overall Ranking',
+            tieLabel: 'To tie with 1st:',
+            marginLabel: 'For 1st + Buffer (1M):',
+            trainsLabel: 'Equivalent Batches:',
+            stepLabel: 'Gain vs. Previous Log:',
+            trainsUnit: 'batches',
+            historyTitle: '📜 Update History',
+            histDailyLabel: 'Daily',
+            histBase: 'Base',
+            settingsSummary: '⚙️ Adjust Targets (1st Place) or Training Formula (click to open)',
+            setTopDaily: 'Daily 1st Place',
+            setTopOverall: 'Overall 1st Place',
+            setMargin: 'Extra Buffer',
+            setSoldiers: 'Troops / Batch',
+            setMins: 'Minutes / Batch',
+            confirmReset: 'Do you want to reset to the initial pause values (17,675,407 and 97,408,114)?'
+        }
+    };
+
+    let currentLang = localStorage.getItem('rankingTrackerLang') || 'pt';
+    let currentTz = localStorage.getItem('rankingTrackerTz') || 'fr';
+
+    const DEFAULT_STATE = {
+        currentDaily: 17675407,
+        currentOverall: 97408114,
+        prevDaily: 17675407,
+        prevOverall: 97408114,
+        topDaily: 20986314,
+        topOverall: 103310177,
+        margin: 1000000,
+        soldiers: 701,
+        mins: 1773,
+        history: [
+            { timestamp: null, time: 'Base', isBase: true, daily: 17675407, overall: 97408114, diffSync: 0 }
+        ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('rankingTrackerState')) || DEFAULT_STATE;
+
+    const getLocale = () => currentLang === 'pt' ? 'pt-PT' : 'en-US';
+    const fmt = (num) => Math.round(num).toLocaleString(getLocale());
+    const fmtPlus = (num) => (num >= 0 ? '+' : '') + Math.round(num).toLocaleString(getLocale());
+
+    function formatInSelectedTz(dateOrIso, includeSeconds = false) {
+        const date = dateOrIso ? new Date(dateOrIso) : new Date();
+        if (isNaN(date.getTime())) return '';
+        const options = {
+            timeZone: TIMEZONES[currentTz].iana,
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        };
+        if (includeSeconds) {
+            options.second = '2-digit';
+        }
+        return new Intl.DateTimeFormat(getLocale(), options).format(date);
+    }
+
+    function updateClock() {
+        const tzInfo = TIMEZONES[currentTz];
+        const placeName = currentLang === 'pt' ? tzInfo.labelPt : tzInfo.labelEn;
+        document.getElementById('tzLiveClock').textContent = formatInSelectedTz(new Date(), true);
+        document.getElementById('tzNameTag').textContent = ` · ${placeName}`;
+    }
+
+    function setTz(tz) {
+        if (!TIMEZONES[tz]) return;
+        currentTz = tz;
+        localStorage.setItem('rankingTrackerTz', tz);
+        document.getElementById('btn-tz-fr').classList.toggle('active', tz === 'fr');
+        document.getElementById('btn-tz-in').classList.toggle('active', tz === 'in');
+        updateClock();
+        renderHistory();
+    }
+
+    function setLang(lang) {
+        currentLang = lang;
+        localStorage.setItem('rankingTrackerLang', lang);
+        document.documentElement.lang = lang;
+
+        document.getElementById('btn-pt').classList.toggle('active', lang === 'pt');
+        document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+        applyStaticTranslations();
+        updateClock();
+        renderHistory();
+        calculateLive();
+    }
+
+    function applyStaticTranslations() {
+        const t = I18N[currentLang];
+        document.getElementById('btn-tz-fr').textContent = currentLang === 'pt' ? TIMEZONES.fr.btnPt : TIMEZONES.fr.btnEn;
+        document.getElementById('btn-tz-in').textContent = currentLang === 'pt' ? TIMEZONES.in.btnPt : TIMEZONES.in.btnEn;
+
+        document.title = t.pageTitle;
+        document.getElementById('t-title').textContent = t.title;
+        document.getElementById('t-subtitle').textContent = t.subtitle;
+        document.getElementById('t-tz-label').textContent = t.tzLabel;
+        document.getElementById('t-lbl-daily').textContent = t.lblDaily;
+        document.getElementById('t-lbl-overall').textContent = t.lblOverall;
+        document.getElementById('myDaily').placeholder = t.phDaily;
+        document.getElementById('myOverall').placeholder = t.phOverall;
+        document.getElementById('t-btn-commit').textContent = t.btnCommit;
+        document.getElementById('t-btn-reset').textContent = t.btnReset;
+        document.getElementById('t-btn-reset').title = t.btnResetTitle;
+        document.getElementById('t-hardest-prefix').textContent = t.hardestPrefix;
+        document.getElementById('t-stat-soldiers').textContent = t.statSoldiers;
+        document.getElementById('t-stat-speedups').textContent = t.statSpeedups;
+        document.getElementById('t-stat-gain').textContent = t.statGain;
+        document.getElementById('t-card-daily-title').textContent = t.cardDailyTitle;
+        document.getElementById('t-card-overall-title').textContent = t.cardOverallTitle;
+        document.getElementById('t-d-tie').textContent = t.tieLabel;
+        document.getElementById('t-d-margin').textContent = t.marginLabel;
+        document.getElementById('t-d-trains').textContent = t.trainsLabel;
+        document.getElementById('t-d-step').textContent = t.stepLabel;
+        document.getElementById('t-o-tie').textContent = t.tieLabel;
+        document.getElementById('t-o-margin').textContent = t.marginLabel;
+        document.getElementById('t-o-trains').textContent = t.trainsLabel;
+        document.getElementById('t-o-step').textContent = t.stepLabel;
+        document.getElementById('t-history-title').textContent = t.historyTitle;
+        document.getElementById('t-settings-summary').textContent = t.settingsSummary;
+        document.getElementById('t-set-top-daily').textContent = t.setTopDaily;
+        document.getElementById('t-set-top-overall').textContent = t.setTopOverall;
+        document.getElementById('t-set-margin').textContent = t.setMargin;
+        document.getElementById('t-set-soldiers').textContent = t.setSoldiers;
+        document.getElementById('t-set-mins').textContent = t.setMins;
+    }
+
+    function initInputs() {
+        document.getElementById('myDaily').value = state.currentDaily;
+        document.getElementById('myOverall').value = state.currentOverall;
+        document.getElementById('topDaily').value = state.topDaily;
+        document.getElementById('topOverall').value = state.topOverall;
+        document.getElementById('margin').value = state.margin;
+        document.getElementById('soldiersPerTrain').value = state.soldiers;
+        document.getElementById('minsPerTrain').value = state.mins;
+        setTz(currentTz);
+        setLang(currentLang);
+    }
+
+    function calculateLive() {
+        const t = I18N[currentLang];
+        const myDaily = parseFloat(document.getElementById('myDaily').value) || 0;
+        const myOverall = parseFloat(document.getElementById('myOverall').value) || 0;
+        const topDaily = parseFloat(document.getElementById('topDaily').value) || 0;
+        const topOverall = parseFloat(document.getElementById('topOverall').value) || 0;
+        const margin = parseFloat(document.getElementById('margin').value) || 0;
+        const soldiers = parseFloat(document.getElementById('soldiersPerTrain').value) || 0;
+        const mins = parseFloat(document.getElementById('minsPerTrain').value) || 0;
+
+        const ptsPerTrain = (soldiers * 400) + (mins * 30);
+
+        const dailyGain = myDaily - state.prevDaily;
+        const overallGain = myOverall - state.prevOverall;
+        const syncDiscrepancy = dailyGain - overallGain;
+
+        document.getElementById('dailyStepDiff').textContent = fmtPlus(dailyGain) + ' pts';
+        document.getElementById('overallStepDiff').textContent = fmtPlus(overallGain) + ' pts';
+        document.getElementById('lastStepGain').textContent = fmtPlus(Math.max(dailyGain, overallGain)) + ' pts';
+
+        const syncBanner = document.getElementById('syncBanner');
+        const syncStatusText = document.getElementById('syncStatusText');
+        const syncDetailText = document.getElementById('syncDetailText');
+
+        if (syncDiscrepancy === 0) {
+            syncBanner.className = 'sync-box sync-ok';
+            syncStatusText.textContent = t.syncOk;
+            syncDetailText.textContent = t.syncDiffZero;
+        } else {
+            syncBanner.className = 'sync-box sync-warn';
+            const leader = syncDiscrepancy > 0 ? t.leaderDaily : t.leaderOverall;
+            const absDiff = Math.abs(syncDiscrepancy);
+            const eqSoldiers = Math.round(absDiff / 400);
+            syncStatusText.textContent = t.syncWarn(leader);
+            syncDetailText.textContent = t.syncDetail(fmt(absDiff), fmt(eqSoldiers));
+        }
+
+        // Cálculos Diário
+        const dailyTarget = topDaily + margin + 1;
+        const dailyDiffTie = Math.max(0, topDaily - myDaily);
+        const dailyDiffMargin = Math.max(0, dailyTarget - myDaily);
+        const dailyTrains = ptsPerTrain > 0 ? Math.ceil(dailyDiffMargin / ptsPerTrain) : 0;
+        const dailyPct = Math.min(100, (myDaily / dailyTarget) * 100);
+
+        document.getElementById('dailyDiffTie').textContent = fmt(dailyDiffTie) + ' pts';
+        document.getElementById('dailyDiffMargin').textContent = fmt(dailyDiffMargin) + ' pts';
+        document.getElementById('dailyTrains').textContent = `${dailyTrains} ${t.trainsUnit}`;
+        document.getElementById('dailyBar').style.width = dailyPct + '%';
+
+        // Cálculos Overall
+        const overallTarget = topOverall + margin + 1;
+        const overallDiffTie = Math.max(0, topOverall - myOverall);
+        const overallDiffMargin = Math.max(0, overallTarget - myOverall);
+        const overallTrains = ptsPerTrain > 0 ? Math.ceil(overallDiffMargin / ptsPerTrain) : 0;
+        const overallPct = Math.min(100, (myOverall / overallTarget) * 100);
+
+        document.getElementById('overallDiffTie').textContent = fmt(overallDiffTie) + ' pts';
+        document.getElementById('overallDiffMargin').textContent = fmt(overallDiffMargin) + ' pts';
+        document.getElementById('overallTrains').textContent = `${overallTrains} ${t.trainsUnit}`;
+        document.getElementById('overallBar').style.width = overallPct + '%';
+
+        // Objetivo Mais Exigente
+        const isOverallHarder = overallDiffMargin >= dailyDiffMargin;
+        const hardestPoints = isOverallHarder ? overallDiffMargin : dailyDiffMargin;
+        const hardestTrains = isOverallHarder ? overallTrains : dailyTrains;
+
+        document.getElementById('hardestGoalName').textContent = isOverallHarder ? t.overallGoalName : t.dailyGoalName;
+        document.getElementById('mainTrainsNeeded').textContent = `${hardestTrains} ${hardestTrains === 1 ? t.trainSingular : t.trainPlural}`;
+        document.getElementById('mainPointsNeeded').textContent = t.pointsNeeded(fmt(hardestPoints));
+
+        // Recursos Estimados
+        document.getElementById('estSoldiers').textContent = fmt(hardestTrains * soldiers);
+        const totalMins = hardestTrains * mins;
+        document.getElementById('estMinutes').textContent = fmt(totalMins) + ' min';
+        const hoursFormatted = (totalMins / 60).toLocaleString(getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        document.getElementById('estHours').textContent = hoursFormatted + ' h';
+    }
+
+    function commitUpdate() {
+        const myDaily = parseFloat(document.getElementById('myDaily').value) || 0;
+        const myOverall = parseFloat(document.getElementById('myOverall').value) || 0;
+
+        const dailyGain = myDaily - state.currentDaily;
+        const overallGain = myOverall - state.currentOverall;
+        const diffSync = dailyGain - overallGain;
+
+        state.prevDaily = state.currentDaily;
+        state.prevOverall = state.currentOverall;
+        state.currentDaily = myDaily;
+        state.currentOverall = myOverall;
+
+        state.topDaily = parseFloat(document.getElementById('topDaily').value) || state.topDaily;
+        state.topOverall = parseFloat(document.getElementById('topOverall').value) || state.topOverall;
+        state.margin = parseFloat(document.getElementById('margin').value) || state.margin;
+        state.soldiers = parseFloat(document.getElementById('soldiersPerTrain').value) || state.soldiers;
+        state.mins = parseFloat(document.getElementById('minsPerTrain').value) || state.mins;
+
+        const nowIso = new Date().toISOString();
+
+        state.history.unshift({
+            timestamp: nowIso,
+            time: formatInSelectedTz(nowIso, false),
+            isBase: false,
+            daily: myDaily,
+            overall: myOverall,
+            diffSync: diffSync
+        });
+
+        if (state.history.length > 15) state.history.pop();
+
+        localStorage.setItem('rankingTrackerState', JSON.stringify(state));
+        renderHistory();
+        calculateLive();
+    }
+
+    function renderHistory() {
+        const t = I18N[currentLang];
+        const list = document.getElementById('historyList');
+        list.innerHTML = state.history.map(item => {
+            const labelTime = item.isBase || item.time === 'Base'
+                ? t.histBase
+                : (item.timestamp ? formatInSelectedTz(item.timestamp, false) : item.time);
+            const syncTag = item.diffSync === 0 
+                ? '<span style="color: var(--success);">✓ Sync</span>' 
+                : `<span style="color: var(--warning);">Δ ${fmtPlus(item.diffSync)}</span>`;
+            return `<div class="history-item">
+                <span><strong>${labelTime}</strong> — ${t.histDailyLabel}: ${fmt(item.daily)} | Overall: ${fmt(item.overall)}</span>
+                <span>${syncTag}</span>
+            </div>`;
+        }).join('');
+    }
+
+    function resetData() {
+        if (confirm(I18N[currentLang].confirmReset)) {
+            localStorage.removeItem('rankingTrackerState');
+            state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            initInputs();
+        }
+    }
+
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', calculateLive);
+    });
+
+    setInterval(updateClock, 1000);
+    initInputs();
+</script>
+
+</body>
+</html>
