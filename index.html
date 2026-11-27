@@ -47,6 +47,7 @@
 
         .toggle-group {
             display: inline-flex;
+            flex-wrap: wrap;
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 8px;
@@ -57,8 +58,8 @@
             background: transparent;
             color: var(--muted);
             border: none;
-            padding: 0.4rem 0.7rem;
-            font-size: 0.8rem;
+            padding: 0.4rem 0.65rem;
+            font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.2s;
@@ -531,8 +532,11 @@
 <div class="container">
     <div class="top-bar">
         <div class="toggle-group" aria-label="Timezone selector">
-            <button id="btn-tz-fr" class="toggle-btn active" onclick="setTz('fr')">🇫🇷 França</button>
-            <button id="btn-tz-in" class="toggle-btn" onclick="setTz('in')">🇺🇸 Indianapolis</button>
+            <button id="btn-tz-cet" class="toggle-btn active" onclick="setTz('cet')">CET / CEST</button>
+            <button id="btn-tz-et" class="toggle-btn" onclick="setTz('et')">EST / EDT</button>
+            <button id="btn-tz-ist" class="toggle-btn" onclick="setTz('ist')">IST (UTC+5:30)</button>
+            <button id="btn-tz-jst" class="toggle-btn" onclick="setTz('jst')">JST (UTC+9)</button>
+            <button id="btn-tz-utc" class="toggle-btn" onclick="setTz('utc')">UTC</button>
         </div>
         <div class="toggle-group" aria-label="Language selector">
             <button id="btn-pt" class="toggle-btn active" onclick="setLang('pt')">🇵🇹 PT</button>
@@ -739,19 +743,30 @@
 
 <script>
     const TIMEZONES = {
-        fr: {
+        cet: {
             iana: 'Europe/Paris',
-            btnPt: '🇫🇷 França',
-            btnEn: '🇫🇷 France',
-            labelPt: 'França',
-            labelEn: 'France'
+            btn: 'CET / CEST',
+            tag: 'UTC+1 / +2'
         },
-        in: {
+        et: {
             iana: 'America/Indiana/Indianapolis',
-            btnPt: '🇺🇸 Indianapolis',
-            btnEn: '🇺🇸 Indianapolis',
-            labelPt: 'Indianapolis (EUA)',
-            labelEn: 'Indianapolis (USA)'
+            btn: 'EST / EDT',
+            tag: 'UTC-5 / -4'
+        },
+        ist: {
+            iana: 'Asia/Kolkata',
+            btn: 'IST (UTC+5:30)',
+            tag: 'UTC+5:30'
+        },
+        jst: {
+            iana: 'Asia/Tokyo',
+            btn: 'JST (UTC+9)',
+            tag: 'UTC+9'
+        },
+        utc: {
+            iana: 'UTC',
+            btn: 'UTC',
+            tag: 'UTC+0'
         }
     };
 
@@ -866,8 +881,12 @@
         }
     };
 
+    const TZ_ALIAS_MAP = { fr: 'cet', 'in': 'et' };
+    let savedTz = localStorage.getItem('rankingTrackerTz') || 'cet';
+    if (TZ_ALIAS_MAP[savedTz]) savedTz = TZ_ALIAS_MAP[savedTz];
+
     let currentLang = localStorage.getItem('rankingTrackerLang') || 'pt';
-    let currentTz = localStorage.getItem('rankingTrackerTz') || 'fr';
+    let currentTz = TIMEZONES[savedTz] ? savedTz : 'cet';
 
     const DEFAULT_STATE = {
         currentDaily: 17675407,
@@ -912,17 +931,17 @@
 
     function updateClock() {
         const tzInfo = TIMEZONES[currentTz];
-        const placeName = currentLang === 'pt' ? tzInfo.labelPt : tzInfo.labelEn;
         document.getElementById('tzLiveClock').textContent = formatInSelectedTz(new Date(), true);
-        document.getElementById('tzNameTag').textContent = ` · ${placeName}`;
+        document.getElementById('tzNameTag').textContent = ` · ${tzInfo.btn} (${tzInfo.tag})`;
     }
 
     function setTz(tz) {
         if (!TIMEZONES[tz]) return;
         currentTz = tz;
         localStorage.setItem('rankingTrackerTz', tz);
-        document.getElementById('btn-tz-fr').classList.toggle('active', tz === 'fr');
-        document.getElementById('btn-tz-in').classList.toggle('active', tz === 'in');
+        Object.keys(TIMEZONES).forEach(key => {
+            document.getElementById(`btn-tz-${key}`).classList.toggle('active', key === tz);
+        });
         updateClock();
         renderHistory();
     }
@@ -944,8 +963,9 @@
 
     function applyStaticTranslations() {
         const t = I18N[currentLang];
-        document.getElementById('btn-tz-fr').textContent = currentLang === 'pt' ? TIMEZONES.fr.btnPt : TIMEZONES.fr.btnEn;
-        document.getElementById('btn-tz-in').textContent = currentLang === 'pt' ? TIMEZONES.in.btnPt : TIMEZONES.in.btnEn;
+        Object.keys(TIMEZONES).forEach(key => {
+            document.getElementById(`btn-tz-${key}`).textContent = TIMEZONES[key].btn;
+        });
 
         document.title = t.pageTitle;
         document.getElementById('t-title').textContent = t.title;
@@ -980,7 +1000,6 @@
         document.getElementById('t-set-soldiers').textContent = t.setSoldiers;
         document.getElementById('t-set-mins').textContent = t.setMins;
 
-        // Traduções Calculadora de Speed-ups
         document.getElementById('t-sp-title').textContent = t.spTitle;
         document.getElementById('t-sp-subtitle').textContent = t.spSubtitle;
         document.getElementById('t-sp-total-lbl').textContent = t.spTotalLbl;
@@ -1076,7 +1095,6 @@
         const ptsSpeedupsOnly = mins * 30;
         const ptsPerTrain = (soldiers * 400) + ptsSpeedupsOnly;
 
-        // Atualizar resumo de pontos na calculadora de speed-ups
         document.getElementById('spPointsOnly').textContent = `+${fmt(ptsSpeedupsOnly)} pts`;
         document.getElementById('spBatchTotalPts').textContent = `${fmt(ptsPerTrain)} pts`;
         updateSpeedupDisplay(false);
@@ -1106,7 +1124,6 @@
             syncDetailText.textContent = t.syncDetail(fmt(absDiff), fmt(eqSoldiers));
         }
 
-        // Cálculos Diário
         const dailyTarget = topDaily + margin + 1;
         const dailyDiffTie = Math.max(0, topDaily - myDaily);
         const dailyDiffMargin = Math.max(0, dailyTarget - myDaily);
@@ -1118,7 +1135,6 @@
         document.getElementById('dailyTrains').textContent = `${dailyTrains} ${t.trainsUnit}`;
         document.getElementById('dailyBar').style.width = dailyPct + '%';
 
-        // Cálculos Overall
         const overallTarget = topOverall + margin + 1;
         const overallDiffTie = Math.max(0, topOverall - myOverall);
         const overallDiffMargin = Math.max(0, overallTarget - myOverall);
@@ -1130,7 +1146,6 @@
         document.getElementById('overallTrains').textContent = `${overallTrains} ${t.trainsUnit}`;
         document.getElementById('overallBar').style.width = overallPct + '%';
 
-        // Objetivo Mais Exigente
         const isOverallHarder = overallDiffMargin >= dailyDiffMargin;
         const hardestPoints = isOverallHarder ? overallDiffMargin : dailyDiffMargin;
         const hardestTrains = isOverallHarder ? overallTrains : dailyTrains;
@@ -1139,7 +1154,6 @@
         document.getElementById('mainTrainsNeeded').textContent = `${hardestTrains} ${hardestTrains === 1 ? t.trainSingular : t.trainPlural}`;
         document.getElementById('mainPointsNeeded').textContent = t.pointsNeeded(fmt(hardestPoints));
 
-        // Recursos Estimados
         document.getElementById('estSoldiers').textContent = fmt(hardestTrains * soldiers);
         const totalMins = hardestTrains * mins;
         document.getElementById('estMinutes').textContent = fmt(totalMins) + ' min';
@@ -1209,12 +1223,10 @@
         }
     }
 
-    // Listeners dos speed-ups
     ['spQty1', 'spQty5', 'spQty30', 'spQty60'].forEach(id => {
         document.getElementById(id).addEventListener('input', onSpeedupInput);
     });
 
-    // Listeners gerais (excluindo os de speed-ups que já têm o seu próprio handler)
     document.querySelectorAll('input:not([id^="spQty"])').forEach(input => {
         input.addEventListener('input', calculateLive);
     });
